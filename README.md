@@ -24,8 +24,8 @@ run_baseline.py   runs it: copy fixture -> tiny-agent -p -> check.sh
 install.sh        links skills/ into ~/.agents/skills (or <project>/.tiny-agent/skills)
 ```
 
-Skills so far: `verification`. Planned: `code-quality-review`, `correctness-review`,
-`test-coverage`, `migration`, `bug-repro`, `long-process`; and `bin/` — the CLIs those skills call.
+Skills: `verification`, `code-review`, `test-coverage`, `bug-repro`, `migration`,
+`long-process`. Planned still: `bin/` — the CLIs those skills call.
 
 Install the skills:
 
