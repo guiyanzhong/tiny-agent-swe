@@ -1,31 +1,31 @@
-# tiny-agent-examples
+# tiny-agent-swe
 
-**A reference implementation of tiny-agent's upper layer. It is a reference, not a product —
-fork it, copy from it, don't depend on it.**
+**A coding pack for tiny-agent — the working habits of a senior engineer, written down so the agent
+follows them every time.**
 
-tiny-agent keeps its core small on purpose: it ships no domain tooling and no skills. Everything
-that is *not* the agent loop lives outside the core, reached through three stable contracts:
+A pack is just files: `skills/` (procedures the agent loads on demand), `bin/` (the CLIs those
+skills call), and `tasks/` — this pack's own benchmark, which is also the definition of "done".
+
+The repository also doubles as a worked example of tiny-agent's upper layer: nothing in it imports
+tiny-agent or patches its core. It reaches the agent through three contracts the core already has:
 
 | Contract | What it gives you |
 |---|---|
-| `~/.agents/skills/<name>/SKILL.md` | skills — on-demand instructions, loaded by `load_skill` |
+| `~/.agents/skills/<name>/SKILL.md` or `<project>/.tiny-agent/skills/<name>/SKILL.md` | skills — loaded by `load_skill` when relevant |
 | `bash` | the universal tool interface — anything that is a CLI is a capability |
-| `tiny-agent -p` | one-shot mode: stdout is the answer, the exit code is the signal, so scripts can orchestrate it |
+| `tiny-agent -p` | one-shot mode: stdout is the answer, the exit code is the signal, so scripts can drive it |
 
-This repository shows what that upper layer looks like in practice, starting with the part that
-matters most: a way to measure whether the agent is actually getting better.
-
-## Layout
+## What's here now
 
 ```
-tasks/           the baseline task set: ten small tasks with machine-checkable verdicts
-run_baseline.py  runs the baselines: copy fixture -> tiny-agent -p -> check.sh
+tasks/            the benchmark: ten small tasks with machine-checkable verdicts
+run_baseline.py   runs it: copy fixture -> tiny-agent -p -> check.sh
 ```
 
-Planned, not here yet: `skills/` (reusable procedures), `bin/` (CLI tools paired with skills),
-`workflows/` (orchestration as code).
+Planned, not here yet: `skills/` — `verification`, `code-quality-review`, `correctness-review`,
+`test-coverage`, `migration`, `bug-repro`, `long-process`; and `bin/` — the CLIs those skills call.
 
-## Running the baseline
+## Running the benchmark
 
 Requires `python3`, `pytest`, and a `tiny-agent` on `PATH`.
 
