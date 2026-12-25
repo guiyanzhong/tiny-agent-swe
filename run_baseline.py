@@ -52,7 +52,7 @@ def find_tasks(selection: list[str]) -> list[Path]:
     return chosen
 
 
-def run_with_timeout(argv: list[str], cwd: Path, timeout: float) -> tuple[int | None, str, str, bool]:
+def run_with_timeout(argv: list[str], cwd: Path, timeout: float, env: dict | None = None) -> tuple[int | None, str, str, bool]:
     """Run a command in its own process group. Returns (returncode, stdout, stderr, timed_out).
 
     The whole process group is killed on timeout, so a stuck command cannot strand
@@ -61,6 +61,7 @@ def run_with_timeout(argv: list[str], cwd: Path, timeout: float) -> tuple[int | 
     proc = subprocess.Popen(
         argv, cwd=str(cwd), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
         start_new_session=True, text=True,
+        env={**os.environ, **env} if env else None,
     )
     try:
         out, err = proc.communicate(timeout=timeout)
@@ -116,7 +117,9 @@ def run_task(task: Path, agent_cmd: str, timeout: float, check_timeout: float, k
     shutil.copytree(task / "fixture", work, dirs_exist_ok=True)
 
     started = time.time()
-    agent_rc, _out, agent_err, timed_out = run_with_timeout(shlex.split(agent_cmd) + [prompt], work, timeout)
+    # benchmark runs must not see (or write) the user-level ~/.tiny-agent/MEMORY.md
+    agent_rc, _out, agent_err, timed_out = run_with_timeout(
+        shlex.split(agent_cmd) + [prompt], work, timeout, env={"TINY_AGENT_MEMORY": "0"})
     agent_seconds = round(time.time() - started, 1)
 
     check_rc, check_out, check_err, check_timeout_hit = run_with_timeout(
