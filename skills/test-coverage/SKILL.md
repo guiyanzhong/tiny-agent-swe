@@ -1,6 +1,6 @@
 ---
 name: test-coverage
-description: Write tests strong enough to catch a broken implementation: edge cases, boundaries, failure modes — not just the happy path. Use when behaviour changes and has no test.
+description: Write tests strong enough to catch a broken implementation — edge cases, boundaries, failure modes, not just the happy path. Use when behaviour changes and has no test.
 ---
 
 # Test coverage — tests that would fail if the code were wrong
