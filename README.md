@@ -18,12 +18,21 @@ tiny-agent or patches its core. It reaches the agent through three contracts the
 ## What's here now
 
 ```
+skills/           the pack proper: SKILL.md procedures the agent loads on demand
 tasks/            the benchmark: ten small tasks with machine-checkable verdicts
 run_baseline.py   runs it: copy fixture -> tiny-agent -p -> check.sh
+install.sh        links skills/ into ~/.agents/skills (or <project>/.tiny-agent/skills)
 ```
 
-Planned, not here yet: `skills/` — `verification`, `code-quality-review`, `correctness-review`,
+Skills so far: `verification`. Planned: `code-quality-review`, `correctness-review`,
 `test-coverage`, `migration`, `bug-repro`, `long-process`; and `bin/` — the CLIs those skills call.
+
+Install the skills:
+
+```sh
+./install.sh              # every project: ~/.agents/skills/
+./install.sh ~/some-repo  # one project:  ~/some-repo/.tiny-agent/skills/
+```
 
 ## Running the benchmark
 
@@ -33,6 +42,14 @@ Requires `python3`, `pytest`, and a `tiny-agent` on `PATH`.
 python3 run_baseline.py                      # all tasks, agent = `tiny-agent -p`
 python3 run_baseline.py --task 01-fix-failing-test
 python3 run_baseline.py --agent "python3 /path/to/tiny-agent/agent.py -p"
+```
+
+To measure a **local** model instead of the configured endpoint, override the environment for the
+run (env vars beat `~/.config/tiny-agent/.env`):
+
+```sh
+TINY_AGENT_BASE_URL=http://localhost:8080/v1 TINY_AGENT_MODEL=local TINY_AGENT_CTX=49152 \
+  python3 run_baseline.py
 ```
 
 Each task is copied to a throwaway directory, the agent gets one shot at it, then `check.sh`
