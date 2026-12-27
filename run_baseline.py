@@ -117,9 +117,13 @@ def run_task(task: Path, agent_cmd: str, timeout: float, check_timeout: float, k
     shutil.copytree(task / "fixture", work, dirs_exist_ok=True)
 
     started = time.time()
-    # benchmark runs must not see (or write) the user-level ~/.tiny-agent/MEMORY.md
+    # benchmark runs must not see (or write) the user-level ~/.tiny-agent at all:
+    # memory off + an isolated TINY_AGENT_HOME keeps the session ledger out of
+    # the real session list (/resume, web picker) and the global MEMORY.md untouched.
+    agent_home = Path(tempfile.mkdtemp(prefix=f"ta-agent-home-{task.name}-"))
     agent_rc, _out, agent_err, timed_out = run_with_timeout(
-        shlex.split(agent_cmd) + [prompt], work, timeout, env={"TINY_AGENT_MEMORY": "0"})
+        shlex.split(agent_cmd) + [prompt], work, timeout,
+        env={"TINY_AGENT_MEMORY": "0", "TINY_AGENT_HOME": str(agent_home)})
     agent_seconds = round(time.time() - started, 1)
 
     check_rc, check_out, check_err, check_timeout_hit = run_with_timeout(
@@ -139,8 +143,10 @@ def run_task(task: Path, agent_cmd: str, timeout: float, check_timeout: float, k
     }
     if keep:
         result["workdir"] = str(work)
+        result["agent_home"] = str(agent_home)
     else:
         shutil.rmtree(work, ignore_errors=True)
+        shutil.rmtree(agent_home, ignore_errors=True)
     return result
 
 
